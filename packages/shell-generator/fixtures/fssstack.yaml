@@ -1,4 +1,4 @@
-# A project that exercises every shell unit with names unlike HelloWorld's.
+# A project that exercises every shell unit with names unlike the template's.
 # CI generates a shell from this file and validates it.
 name: Acme Desk
 slug: acme-desk
