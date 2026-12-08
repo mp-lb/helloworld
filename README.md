@@ -66,9 +66,9 @@ zap task check
 ## Audit
 
 Ask a coding agent to follow [audit.md](audit.md), which runs the `fssstack-audit`
-skill to compare this project with a freshly generated reference. The audit prioritizes root configuration and
-folder structure, distinguishes justified differences from drift, and writes
-its findings to `docs/audits/YYYY-MM-DD-fssstack.md` in an isolated worktree for project-owner integration, without applying fixes.
+skill. It recreates this project from scratch with the same inputs, compares
+every file outside the source folders, and lists each difference as an issue,
+maybe an issue or not an issue in `tmp/fssstack-audit.md`, without applying fixes.
 
 ## Workspace
 

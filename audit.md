@@ -6,4 +6,4 @@ To audit how this repository aligns with FSS Stack, use the `fssstack-audit` ski
 fm skills read fssstack-audit --store mp-lb/stackforge --folder /
 ```
 
-The audit compares this project with a freshly generated reference and writes `docs/audits/YYYY-MM-DD-fssstack.md`. It is an assessment, not a request to apply fixes.
+The audit recreates this project from scratch with the same inputs, compares every file outside the source folders, and lists the differences in `tmp/fssstack-audit.md` (ignored, never committed). It doesn't apply fixes; fixing is a separate step.
