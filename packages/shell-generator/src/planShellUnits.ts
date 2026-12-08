@@ -10,7 +10,6 @@ const rootFiles = [
   ".gitignore",
   ".node-version",
   "README.md",
-  "audit.md",
   "eslint.config.js",
   "mise.toml",
   "pnpm-workspace.yaml",

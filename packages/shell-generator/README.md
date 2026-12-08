@@ -25,7 +25,7 @@ The generator reads both `fssstack.yaml` files and copies only the shell:
 
 | HelloWorld | Shell |
 | --- | --- |
-| Root config, `README.md`, `audit.md`, `docs/`, `etc/`, `packages/scripts` | Copied |
+| Root config, `README.md`, `docs/`, `etc/`, `packages/scripts` | Copied |
 | `packages/core`, `packages/server`, `packages/trpc` | Copied when the project has a backend |
 | `apps/backend` | Copied once per backend, as `apps/<slug>` |
 | `packages/lib` | Copied once per library, as `packages/<slug>` |

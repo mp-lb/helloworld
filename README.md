@@ -63,13 +63,6 @@ The Zapper task wrapper also runs the standard lint and typecheck flow:
 zap task check
 ```
 
-## Audit
-
-Ask a coding agent to follow [audit.md](audit.md), which runs the `fssstack-audit`
-skill. It recreates this project from scratch with the same inputs, compares
-every file outside the source folders, and lists each difference as an issue,
-maybe an issue or not an issue in `tmp/fssstack-audit.md`, without applying fixes.
-
 ## Workspace
 
 - `apps/` contains runnable services and frontend applications.
