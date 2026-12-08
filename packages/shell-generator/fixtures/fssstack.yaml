@@ -1,0 +1,19 @@
+# A project that exercises every shell unit with names unlike HelloWorld's.
+# CI generates a shell from this file and validates it.
+name: Acme Desk
+slug: acme-desk
+emoji: "🗂️"
+description: A help desk for Acme support teams.
+githubRepository: acme/desk
+packagePrefix: "@acme"
+shadcnPreset: b1a1M7Tvs
+extensions: []
+backendServices:
+  - api
+  - worker
+frontendClients:
+  - slug: web
+    type: react-vite
+libraryPackages:
+  - sdk
+  - desk-cli

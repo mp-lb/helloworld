@@ -1,5 +1,6 @@
 node_modules
 dist
+out
 coverage
 /tmp/
 .DS_Store
@@ -7,5 +8,6 @@ coverage
 .zap
 *.tsbuildinfo
 AGENTS.local.md
-AGENTS_WORKTREE.md
-**/.pnpm-store/
+
+# Generated CI credentials must not affect source identity or enter Git.
+gha-creds-*.json

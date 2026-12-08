@@ -1,18 +1,19 @@
 <!-- Standard -->
-@context.md
+
+[Agent context](https://hyperdoc.forumlabs.net/0b436107-271e-4184-af01-2489b1a8c335)
+
+[Code style](https://hyperdoc.forumlabs.net/6fa78c2e-ce27-4649-935a-eecf7d034971)
+
 @project.md
-@standards.md
-@code-style.md
-@development.md
-@validation.md
-@scripts.md
-@documentation.md
-@delivery.md
 
-<!-- Project types -->
-@ui.md
-@backend.md
+[Standards](https://hyperdoc.forumlabs.net/18a06511-e275-4cf3-8774-bdf4a30b9f31)
 
-<!-- MapLab augmentations -->
-@maplab-workflow.md
-@maplab-toolchain.md
+[Development](https://hyperdoc.forumlabs.net/f7f6ac98-36b0-479d-b7a6-f57f17f0b868)
+
+[Validation](https://hyperdoc.forumlabs.net/288d280a-c63d-4482-940d-ac65575845a5)
+
+[Scripts](https://hyperdoc.forumlabs.net/36af72d4-e910-4af4-a529-9284a8bee9d7)
+
+[Documentation](https://hyperdoc.forumlabs.net/0242f875-5a0b-4569-87ea-4b9557d00a3f)
+
+[Frontend UI](https://hyperdoc.forumlabs.net/ea51f940-b288-4132-a5ed-1977d6191830)

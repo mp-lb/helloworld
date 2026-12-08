@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "name": "@mp-lb/helloworld-backend",
+      "dependencies": [
+        "@mp-lb/helloworld-server",
+        "@mp-lb/helloworld-trpc"
+      ]
+    },
+    {
+      "name": "@mp-lb/helloworld-cli",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/helloworld-core",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/helloworld-frontend",
+      "dependencies": [
+        "@mp-lb/helloworld-trpc"
+      ]
+    },
+    {
+      "name": "@mp-lb/helloworld-lib",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/helloworld-scripts",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/helloworld-server",
+      "dependencies": [
+        "@mp-lb/helloworld-core"
+      ]
+    },
+    {
+      "name": "@mp-lb/helloworld-shell-generator",
+      "dependencies": []
+    },
+    {
+      "name": "@mp-lb/helloworld-trpc",
+      "dependencies": [
+        "@mp-lb/helloworld-core",
+        "@mp-lb/helloworld-server"
+      ]
+    }
+  ],
+  "cycles": []
+}

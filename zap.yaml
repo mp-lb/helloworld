@@ -2,7 +2,7 @@ project: helloworld
 env-files:
   - .env.local
   - .env
-homepage: http://localhost:${BACKEND_PORT}/health
+homepage: http://localhost:${FRONTEND_PORT}
 ports:
   - BACKEND_PORT
   - FRONTEND_PORT
@@ -14,30 +14,35 @@ native:
     cmd: pnpm --filter @mp-lb/helloworld-frontend dev --host 0.0.0.0 --port ${FRONTEND_PORT}
     env: "*"
 tasks:
+  shell:
+    desc: Generate the FSS Stack shell into a folder that holds fssstack.yaml
+    cmds:
+      - pnpm --filter @mp-lb/helloworld-shell-generator generate {{REST}}
   scripts:
+    desc: Introduce this project
     cmds:
-      - pnpm exec tsx packages/scripts/index.ts
-  scripts-test:
-    cmds:
-      - pnpm --filter @mp-lb/helloworld-scripts test
+      - pnpm --dir packages/scripts exec tsx index.ts
   augment-docs-site:
     cmds:
       - pnpm exec tsx packages/scripts/augmentDocsSite.ts {{REST}}
-  publish-packages:
+  scripts-test:
     cmds:
-      - pnpm exec tsx packages/scripts/autoPublish.ts {{REST}}
-  verify-publication:
+      - pnpm --dir packages/scripts test
+  scripts-check:
+    desc: Lint and typecheck project scripts
     cmds:
-      - pnpm exec tsx packages/scripts/verifyPublication.ts {{REST}}
+      - pnpm exec eslint packages/scripts
+      - pnpm --dir packages/scripts run typecheck
   context-build:
     cmds:
-      - pnpm exec tsx packages/scripts/contextFiles.ts build {{REST}}
-  context-copy:
-    cmds:
-      - pnpm exec tsx packages/scripts/contextFiles.ts copy {{REST}}
-  compile-agents:
-    cmds:
-      - zap task context-build -- {{REST}}
+      - |
+        set -eu
+        context_temp=$(mktemp -d)
+        trap 'rm -rf "$context_temp"' EXIT
+        mdcompile context/index.md --silent -o "$context_temp/local.md"
+        fm compile --stdin -o "$context_temp/shared.md" < "$context_temp/local.md"
+        cp "$context_temp/shared.md" AGENTS.md
+        cp "$context_temp/shared.md" CLAUDE.md
   setup:
     cmds:
       - pnpm install
@@ -66,5 +71,3 @@ tasks:
     cmds:
       - pnpm install
       - cp "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.env" . 2>/dev/null || true
-      - '[ ! -f AGENTS.base.md ] || zap task context-copy'
-      - grep -qxF '@AGENTS_WORKTREE.md' AGENTS.md || printf '\n@AGENTS_WORKTREE.md\n' >> AGENTS.md

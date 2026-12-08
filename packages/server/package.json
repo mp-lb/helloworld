@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@mp-lb/helloworld-core": "workspace:*",
-    "@mp-lb/fssstack-platform": "0.1.0",
+    "@mp-lb/fssstack-platform": "0.4.1",
     "@trpc/server": "11.7.1",
     "superjson": "2.2.6",
     "zod": "4.4.3"

@@ -12,6 +12,10 @@
   },
   "dependencies": {
     "@mp-lb/helloworld-server": "workspace:*",
-    "@mp-lb/helloworld-trpc": "workspace:*"
+    "@mp-lb/helloworld-trpc": "workspace:*",
+    "@fastify/cors": "11.4.3",
+    "@trpc/server": "11.7.1",
+    "fastify": "5.12.8",
+    "zod": "4.4.3"
   }
 }

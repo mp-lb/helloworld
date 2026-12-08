@@ -1,28 +1,12 @@
 <!-- Standard -->
+
 ## Agent context
 
-Shared agent instructions live in `context/`. `context/index.md` explicitly imports blocks with `@filename.md`, in order. Files that are not imported are not included.
+Agent instructions are compiled from reusable blocks in `context/`, with `context/index.md` listing the blocks in order. This keeps shared and project-specific instructions easy to maintain.
 
-Edit source blocks, not generated root files. To add a block, create it and add its import to the index. To remove one, remove the import and unused file. Keep rules short and specific to the actual project.
+Edit the blocks and index in `context/`. Run `zap task context-build` when you want to regenerate `AGENTS.md` and `CLAUDE.md`, and commit both outputs together. Shared context updates do not require downstream projects to recompile: the committed files remain the project’s chosen snapshot until it opts into a refresh. New projects compile once during setup.
 
-Run `zap task context-build` after changes. Review and commit the source changes together with `AGENTS.base.md`, `AGENTS.md`, and `CLAUDE.md`. Without personal additions, all three outputs should match. Missing shared imports are errors, not optional omissions.
 
-Keep private and machine-specific instructions out of committed context. The compiler supports explicit extra context paths for a local working copy; never commit those additions. `zap task context-copy` restores the root agent files from the shared base.
-
-Extensions are documented at `extensions/<extension>/README.md` in the FSS Stack source (read with `fm read extensions/<extension>/README.md --store mp-lb/fssstack`). Each extension owns its context and other payloads. When installing one, copy its context payload, adapt it to the project, add the import once, and rebuild. Merge updates into existing customized blocks instead of overwriting them.
-# HelloWorld
-
-HelloWorld is an app all about unicorns.
-
-## Project conventions
-
-- Keep the project local-only; do not configure cloud resources, deployments, or external provider accounts.
-- Follow the audit process in `audit.md` when an audit is requested.
-## Standards
-
-FSS Stack ships with MAP Lab's public engineering standards. Read relevant standards on demand with `fm read <file>.md --store mp-lb/dev`; list them with `fm ls --store mp-lb/dev`. Public FSS Stack setup standards and extension payloads are also available in Stackforge's `fssstack/` tree, published as `mp-lb/fssstack`.
-
-Keep code focused and well organized, reuse domain schemas and shared components, and prefer sentence case for product copy and documentation. Follow project-specific architecture and validation policies. Record documentation sources and any Forum sync mapping in the documentation block; these standards do not require a project-specific or private Forum store.
 ## Code style
 
 - Use PascalCase for components
@@ -45,6 +29,23 @@ Take extra care when organizing tests.
 ### Tech debt
 
 In general, follow the boy scout principle. But if you come across tech debt that's too big to address, add a .md doc to docs/tech-debt and raise it with the user.
+
+
+## Project
+
+HelloWorld is the FSS Stack reference project: a working pnpm workspace with a Vite frontend (`apps/frontend`), a tRPC backend (`apps/backend`), a publishable library (`packages/lib`) and a publishable CLI (`packages/cli`). Shared tooling config lives in `etc/`.
+
+The FSS Stack setup shell is generated from this project by `packages/shell-generator`. Keep HelloWorld a faithful, minimal FSS Stack project: everything here can end up in every new project.
+
+## Standards and extensions
+
+When asked to “read the xyz standard”, list the available standards with `fm ls shared/fssstack/standards --store mp-lb/stackforge`, then read the matching file with `fm read shared/fssstack/standards/<file>.md --store mp-lb/stackforge`. Read the relevant guidance before changing the corresponding code; do not guess a filename when the match is unclear.
+
+Discover extensions with `fm ls shared/fssstack/extensions --store mp-lb/stackforge`, then read `fm read shared/fssstack/extensions/<extension>/README.md --store mp-lb/stackforge` for setup or updates. Follow the installed project's configuration and preserve its specific behavior.
+
+Read guidance remotely as needed. Do not create a project Forum store or `.forum/` documentation sync configuration, or install local mirrors of standards, extensions, skills or examples. Keep project-specific documentation in `docs/`.
+
+
 ## Development
 
 Use Zapper for processes and tasks: `zap status`, `zap up`, `zap logs <service> --no-follow`, and `zap task <task>`. Inspect the existing stack before starting another copy. Services and tasks that need environment variables must receive Zapper's resolved environment.
@@ -52,45 +53,69 @@ Use Zapper for processes and tasks: `zap status`, `zap up`, `zap logs <service> 
 Keep service names, dynamic ports and task commands in `zap.yaml`; do not hardcode development ports. Non-secret defaults live in `.env.local`; secrets belong in ignored `.env` or the configured secret source. Never put secret values in context.
 
 The canonical tool versions are `.node-version` and `package.json#packageManager`; preserve them when changing local tooling or CI.
+
+### Local tool versions
+
+Mise is the base layer: it selects Node and the package manager. Zapper runs tasks and services on top of those tools. Run `mise trust` and `mise install` for checkout setup. With mise’s shell integration or shims configured, run commands normally, such as `zap task <task>`. Otherwise use `mise exec -- <command>` to select the project’s pinned tools.
+
+Read Node from `.node-version` and pnpm from `package.json#packageManager`; `mise.toml` reads these pins rather than duplicating them. npm projects use npm bundled with Node. Preserve the project's versions and package manager. Keep locally built CLI entrypoints in a version-independent PATH directory so switching Node does not hide `zap` or `fm`.
+
+
 ## Validation
 
-Run `zap task check` for lint and typechecking, `zap task test` for relevant tests, and `zap task build` for build-sensitive changes. Run focused checks where the project provides them, and report any checks that could not run.
+Run the applicable configured checks, tests and builds; use `zap task check`, `zap task test` and `zap task build` where available. Run focused checks and follow project-specific validation instructions; report checks that could not run.
 
-When applications or extensions are added, update this block with their actual validation tasks and boundaries. Do not invent task names or claim that a build proves runtime behavior.
+
 ## Scripts
 
 Write project scripts in TypeScript in the package that owns the behaviour, or `packages/scripts` when there is no natural owner, and include them in normal lint and typecheck checks. Expose each script as a thin Zap task that invokes it with `tsx` (for example, `zap t somemigration` runs `packages/scripts/somemigration.ts`); keep CI callers aligned when moving scripts.
+
+
 ## Documentation
 
-Keep HelloWorld-specific documents under `docs/`. This project has no dedicated Forum store or sync configuration. The historical `forum.yaml` shared-doc mappings have been removed.
+Keep project-specific documentation in `docs/` and update it with behavior changes. Follow the project's own instructions for any Forum sync mapping; read shared standards and extension setup from their Forum stores.
 
-Read shared standards with `fm read <file>.md --store mp-lb/dev` (list them with `fm ls --store mp-lb/dev`). Read shared extensions with `fm read extensions/<extension>/README.md --store mp-lb/fssstack` (list them with `fm ls extensions --store mp-lb/fssstack`).
+### Documentation layout
 
-For alignment audits, read root `audit.md`. Extension instructions and payloads live at `extensions/<extension>/README.md` and `extensions/<extension>/context/` in `mp-lb/fssstack`.
-## Delivery
+This project's docs live under `docs/` with a fixed layout — keep to it:
 
-This reference project is local-only and has no application deployment or package publication workflow. Internal workspace packages should remain `private: true`.
+- **Root = project surface.** Only top-level, act-on-it files belong at the root
+  of `docs/`: `README.md`, `STORY.md`, the task board (`*.board.json`), and any
+  studies/positioning you want at eye level. Don't drop loose docs here.
+- **`docs/internals/` = this project's own docs.** Every system/engineering doc —
+  feature docs, architecture notes, setup runbooks, how-things-work explainers —
+  lives here. When you write a doc about how something works, it goes in
+  `docs/internals/`, never loose at the root.
+- **Shared standards and extensions** live in Forum. Read them directly from
+  `mp-lb/stackforge` (under `shared/fssstack/standards/` and `shared/fssstack/extensions/`).
+- **`docs/public/`** *(libraries only)* — the opt-in published surface the docs
+  site renders (see `fm read shared/fssstack/standards/libs.md --store mp-lb/stackforge`). Everything else in `docs/` is
+  unpublished by default.
 
-<!-- Project types -->
+The project documentation block states whether `docs/` syncs to a dedicated
+Forum store. Do not copy shared standards or extensions into it.
+
+
 ## Frontend
 
-Use the UI framework and component library configured in the frontend package. For shadcn/ui frontends, add components from that package's directory with the shadcn CLI and reuse the existing utilities, preset and theme. Do not assume the frontend is named `apps/frontend`.
+Use shadcn/ui consistently for supported UI patterns. Reuse installed components before creating anything new; when a suitable component is missing, install it through the CLI rather than hand-building a substitute. Use the existing `cn` utility for conditional classes.
 
-Keep components focused, reuse form schemas and existing loading/error patterns, and validate the affected frontend through its configured Zap tasks.
-## Backend
+Run these commands from the frontend package containing `components.json`:
 
-Keep application configuration at the app boundary and pass shared dependencies into packages. Reuse domain schemas rather than duplicating validation between API and UI. For tRPC backends, enforce authorization in procedures and test important behavior at the API boundary. Adapt this block to the selected backend and actual schema/package ownership.
+```sh
+pnpm dlx shadcn@latest list @shadcn
+pnpm dlx shadcn@latest search @shadcn -q dialog
+pnpm dlx shadcn@latest add dialog
+```
 
-<!-- MapLab augmentations -->
-## MapLab workflow
+`components.json` defines component aliases and the theme CSS location; resolve its `aliases.ui` through the app's TypeScript aliases to find installed components. Review existing files before installation and preserve local customizations; do not blindly use `--overwrite`.
 
-Commit completed changes promptly, then use follow-up commits for fixes. Commit only your own changes; unrelated edits are normal and do not block work. Follow explicit project/user push preferences, and establish the preference once if unknown. Do not assume a push is harmless: it may trigger delivery.
+Use the shared theme tokens and existing component variants for colors, typography, spacing and radii. UI consistency takes priority over making one screen look different. Do not override theme-owned styles in individual components without a concrete reason; make intentional design-system changes at the shared theme or component level.
 
-Use Berth for project work and tasks; use `berth project list` and built-in help to locate the relevant project. Keep locally developed CLI tools built and linked after changing them. Run environment-dependent work through the project's Zap tasks.
-## MapLab toolchain
+CLI reference: https://ui.shadcn.com/docs/cli.
 
-Every project using the MapLab augmentation uses mise for local tool selection. Read Node from `.node-version`. For pnpm projects, read pnpm from `package.json#packageManager`; do not duplicate these pins in `mise.toml`. npm projects keep npm and use the version bundled with the selected Node unless they explicitly pin another version. Preserve existing project versions and package managers.
+### Loading UI
 
-Run `mise trust` and `mise install` when setting up a checkout. Use an activated shell or `mise exec -- zap ...` so tasks inherit the selected tools. Zapper remains the task/process runner. Verify the resolved Node and package-manager versions against their canonical sources.
+Use Shad's `FullScreenLoading` and dot-matrix loader for full-screen application/session readiness and root Suspense gates. Keep inline loaders inline and preserve the project theme. Electron offline recovery must use packaged assets, independently of the hosted frontend.
 
-Prefer installed tools' built-in help and verify authentication when needed; do not assume every cloud service is authenticated. Keep local CLI commands linked to the intended local build through a version-independent PATH directory, so changing the selected Node version does not hide `zap` or `fm`.
+Read `fm read shared/fssstack/extensions/shad/README.md --store mp-lb/stackforge` for registry installation and verification.

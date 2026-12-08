@@ -1,46 +1,32 @@
-import { createServer } from "node:http";
-import {
-  createCallerFactory,
-  createContext,
-  logger,
-} from "@mp-lb/helloworld-server";
-import { appRouter } from "@mp-lb/helloworld-trpc";
+import { createLogger } from "@mp-lb/helloworld-server";
+import { createBackend } from "./createBackend";
+import { readConfig } from "./readConfig";
 
-const serviceName = "backend";
-const createCaller = createCallerFactory(appRouter);
+const logger = createLogger({ module: "@mp-lb/helloworld-backend" });
 
-export const createBackend = () =>
-  createServer((request, response) => {
-    if (request.url !== "/health") {
-      response.writeHead(404, { "content-type": "application/json" });
-      response.end(`${JSON.stringify({ error: "not_found" })}\n`);
+const main = async () => {
+  const config = readConfig(process.env);
+  const app = createBackend(config, logger);
 
-      return;
-    }
+  const shutdown = () => {
+    void app.close().catch((error: unknown) => {
+      logger.error("backend.shutdown.failed", { error: String(error) });
+      process.exitCode = 1;
+    });
+  };
 
-    const caller = createCaller(createContext());
+  try {
+    await app.listen({ port: config.port, host: "0.0.0.0" });
+    process.once("SIGINT", shutdown);
+    process.once("SIGTERM", shutdown);
+    logger.info("backend.listening", { port: config.port });
+  } catch (error) {
+    await app.close();
+    throw error;
+  }
+};
 
-    caller
-      .greet({ name: serviceName })
-      .then((greeting) => {
-        response.writeHead(200, { "content-type": "application/json" });
-        response.end(`${JSON.stringify({ ok: true, ...greeting })}\n`);
-      })
-      .catch(() => {
-        response.writeHead(500, { "content-type": "application/json" });
-        response.end(`${JSON.stringify({ error: "internal" })}\n`);
-      });
-  });
-
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const port = Number(process.env.BACKEND_PORT ?? 3101);
-  const server = createBackend();
-
-  server.listen(port, "0.0.0.0", () => {
-    logger.info(
-      "backend.listening",
-      { port },
-      { source: { service: serviceName } },
-    );
-  });
-}
+void main().catch((error: unknown) => {
+  logger.error("backend.start.failed", { error: String(error) });
+  process.exitCode = 1;
+});

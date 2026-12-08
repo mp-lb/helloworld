@@ -1,11 +1,18 @@
 # Project README
 
+<!-- helloworld-only:start -->
+> **This is HelloWorld, the FSS Stack reference project.** The FSS Stack setup
+> shell is generated from it by
+> [`packages/shell-generator`](packages/shell-generator/README.md), so
+> everything here outside blocks like this one ends up in new projects.
+<!-- helloworld-only:end -->
+
 This repository is an FSS Stack project. It is a pnpm workspace with applications in `apps/`, shared packages in `packages/`, and project documentation in `docs/`.
 
 ## Prerequisites
 
-- Node.js 22.13 or newer
-- pnpm 11
+- Node.js 22.13 or newer; use the exact development version in `.node-version`
+- The exact pnpm version in `package.json#packageManager`
 - Zapper (`zap`) for local service orchestration
 
 ## Install
@@ -44,6 +51,7 @@ Use the same checks before handing off work:
 
 ```bash
 pnpm lint
+pnpm modules:map
 pnpm typecheck
 pnpm test
 pnpm build
@@ -57,8 +65,8 @@ zap task check
 
 ## Audit
 
-Ask a coding agent to follow [audit.md](audit.md) to compare this project with a
-committed, verified HelloWorld reference in the resolved Stackforge checkout. The audit prioritizes root configuration and
+Ask a coding agent to follow [audit.md](audit.md), which runs the `fssstack-audit`
+skill to compare this project with a freshly generated reference. The audit prioritizes root configuration and
 folder structure, distinguishes justified differences from drift, and writes
 its findings to `docs/audits/YYYY-MM-DD-fssstack.md` in an isolated worktree for project-owner integration, without applying fixes.
 
@@ -67,7 +75,9 @@ its findings to `docs/audits/YYYY-MM-DD-fssstack.md` in an isolated worktree for
 - `apps/` contains runnable services and frontend applications.
 - `packages/` contains shared libraries, server helpers, API contracts, and publishable packages.
 - `etc/` contains shared TypeScript, Vitest, and tooling configuration.
-- `docs/` contains project standards and implementation guidance.
+- `docs/` contains a project documentation index and internal implementation
+  examples. Published library docs belong under `docs/public/` only when a docs
+  site is added.
 - `zap.yaml` defines local services, ports, and common development tasks.
 
 ## Development Notes
@@ -80,18 +90,27 @@ its findings to `docs/audits/YYYY-MM-DD-fssstack.md` in an isolated worktree for
 
 ## Tool versions
 
-Use the exact Node version in `.node-version` and the pnpm version in
-`package.json#packageManager`. `engines.node` declares the minimum supported
-Node version; it is not a development pin. CI reads `.node-version`.
+`.node-version` is the exact development and CI Node pin. `engines.node` in
+`package.json` declares compatibility; it does not install or select Node.
+`packageManager` in that file is the exact pnpm pin. Keep `pnpm-lock.yaml`
+committed and use `pnpm install --frozen-lockfile` in CI.
 
-With mise installed, run `mise trust`, then `mise install`. Use an activated
-mise shell or `mise exec -- <command>` so Zapper inherits these tools.
-For nvm, run `nvm install "$(cat .node-version)"` and
-`nvm use "$(cat .node-version)"`. Dependency policy lives in
-`pnpm-workspace.yaml`; use `workspace:*` for internal dependencies.
+The shell includes `mise.toml`, which reads these canonical pins. Run
+`mise trust` and `mise install`, then verify `node --version` and `pnpm --version`.
+Use mise’s shell integration or shims; if the shell is not configured, run
+commands through `mise exec -- <command>`. Tool selection is a FSS Stack default.
 
-## Release reports
+Dependency policy belongs in `pnpm-workspace.yaml`: `saveExact: true` for
+external dependencies and explicit `workspace:*` references for internal ones.
+The base has no `.npmrc`; add one only for a concrete npm or registry/auth need,
+and never commit credentials. pnpm 11 ignores general settings in `.npmrc`.
 
-Release scripts print their package/version report to the console. CI passes
-that report through the publisher step’s `release_report` output to verification
-via `FSSSTACK_RELEASE_RESULT`; no release-result file is created in the checkout.
+When changing the Node pin, check dependency engine requirements and rerun the
+project checks. CI reads `.node-version`; deployment providers and container
+images must use a compatible Node major, configured by the deployment layer.
+
+## Package preparation
+
+Build and test packages locally, then run `pnpm pack` from a package directory to
+inspect the distributable. FSS Stack does not install CI or release orchestration.
+Choose a delivery integration for credentials, versioning and automated publishing.

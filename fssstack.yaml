@@ -1,14 +1,16 @@
-type: fssstack
 name: HelloWorld
-emoji: 🦄
-description: "An app all about unicorns"
-projectSlug: helloworld
+slug: helloworld
+emoji: "🦄"
+description: The FSS Stack reference project that the setup shell is generated from.
+githubRepository: mp-lb/helloworld
 packagePrefix: "@mp-lb"
 shadcnPreset: b1a1M7Tvs
-frontends:
-  - name: frontend
-    type: react-vite
-backends:
-  - backend
-libs: []
 extensions: []
+backendServices:
+  - backend
+frontendClients:
+  - slug: frontend
+    type: react-vite
+libraryPackages:
+  - lib
+  - cli

@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  helloworld:
+    name: HelloWorld
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  shell:
+    name: Generated shell
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    steps:
+      - run: echo "SHELL_DIR=$RUNNER_TEMP/shell" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - name: Generate the shell the way setup does
+        run: |
+          mkdir -p "$SHELL_DIR"
+          cp packages/shell-generator/fixtures/fssstack.yaml "$SHELL_DIR/"
+          pnpm install --frozen-lockfile --filter @mp-lb/helloworld-shell-generator
+          pnpm --filter @mp-lb/helloworld-shell-generator generate "$SHELL_DIR"
+      - name: Check no HelloWorld identifiers remain
+        run: "! grep -rniE 'hello-?world' \"$SHELL_DIR\""
+      - working-directory: ${{ env.SHELL_DIR }}
+        run: pnpm install
+      - working-directory: ${{ env.SHELL_DIR }}
+        run: pnpm lint
+      - working-directory: ${{ env.SHELL_DIR }}
+        run: pnpm typecheck
+      - working-directory: ${{ env.SHELL_DIR }}
+        run: pnpm test
+      - working-directory: ${{ env.SHELL_DIR }}
+        run: pnpm build

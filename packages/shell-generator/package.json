@@ -1,0 +1,16 @@
+{
+  "name": "@mp-lb/helloworld-shell-generator",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "generate": "tsx src/index.ts",
+    "typecheck": "tsc --project tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "tsx": "4.20.6",
+    "yaml": "2.9.1",
+    "zod": "4.4.3"
+  }
+}
