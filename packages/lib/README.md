@@ -25,6 +25,6 @@ slugify("Fresh Ideas!");
 - Tier 1 libraries also publish a docs site — link it here.
 
 <!--
-README front door — see standards/libs.md. Keep it to: install, a ~30-second
+README front door — see the `fssstack-libraries` skill. Keep it to: install, a ~30-second
 example, and links out. For a Tier 0 library this README is the entire doc story.
 -->
