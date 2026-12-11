@@ -31,7 +31,7 @@ The generator reads both `fssstack.yaml` files and copies only the shell:
 | `packages/lib` | Copied once per library, as `packages/<slug>` |
 | `packages/cli` | Used instead of `packages/lib` for libraries named `cli` or `*-cli` |
 | `zap.yaml`, root `package.json` | One service and port per backend; `dev` runs the first backend |
-| `context/index.md` | The Frontend UI block stays only for shadcn frontends |
+| `context/index.md` | The Frontend UI block stays only for React frontends that use shadcn/ui (`shadcnPreset` is not `null`) |
 | `context/project.md` | Written fresh from the project's name and description |
 | `etc/tsconfig.react-vite-*.json` | Copied only for Vite frontends |
 

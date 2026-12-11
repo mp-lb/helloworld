@@ -25,6 +25,8 @@ export const projectConfigSchema = z.object({
     )
     .default([{ slug: "frontend", type: "react-vite" }]),
   libraryPackages: z.array(slugSchema).default([]),
+  /** `null` means the React frontends are scaffolded without shadcn/ui. */
+  shadcnPreset: z.string().min(1).nullable().default("b1a1M7Tvs"),
 });
 
 export type ProjectConfig = z.infer<typeof projectConfigSchema>;

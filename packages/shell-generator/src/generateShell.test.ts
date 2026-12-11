@@ -140,6 +140,36 @@ describe("generateShell", () => {
     ).not.toContain("Frontend UI");
   });
 
+  it("keeps the Frontend UI context for shadcn/ui frontends", async () => {
+    const target = await createTarget();
+
+    await generateShell(templateRoot, target);
+
+    expect(await readFile(join(target, "context/index.md"), "utf8")).toContain(
+      "Frontend UI",
+    );
+  });
+
+  it("leaves out the Frontend UI context without shadcn/ui", async () => {
+    const target = await createTarget(
+      [
+        "name: Tiny",
+        "slug: tiny",
+        "description: A landing page.",
+        "githubRepository: acme/tiny",
+        "shadcnPreset: null",
+        "backendServices: []",
+        "frontendClients: [{ slug: web, type: react-vite }]",
+      ].join("\n"),
+    );
+
+    await generateShell(templateRoot, target);
+
+    expect(
+      await readFile(join(target, "context/index.md"), "utf8"),
+    ).not.toContain("Frontend UI");
+  });
+
   it("refuses to overwrite existing files", async () => {
     const target = await createTarget();
 
