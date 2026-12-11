@@ -4,6 +4,6 @@ remote: mp-lb/helloworld
 emoji: 🦄
 description: FSS Stack reference project that the setup shell is generated from.
 tags:
-- mp-lb
-- fssstack
+  - mp-lb
+  - fssstack
 setupCommand: zap task worktree-setup
