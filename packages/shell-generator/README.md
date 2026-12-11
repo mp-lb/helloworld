@@ -37,7 +37,7 @@ The generator reads both `fssstack.yaml` files and copies only the shell:
 
 Setup creates everything else itself: frontends (with their scaffolders),
 `.env.local`, the lockfile, `module-map.json` and the compiled `AGENTS.md` and
-`CLAUDE.md`. HelloWorld-only files (`fssstack.yaml`, `.github/`, `.simplcode/`,
+`CLAUDE.md`. HelloWorld-only files (`fssstack.yaml`, `.github/`, `.simplkode/`,
 this package and the `shell` Zap task) are never copied.
 
 In every copied file, HelloWorld's identifiers become the project's: package
