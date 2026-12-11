@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@mp-lb/fssstack-config": "0.3.2",
-    "@mp-lb/fssstack-testing": "0.1.1",
+    "@mp-lb/fssstack-testing": "0.1.3",
     "@mp-lb/monolith-mapper": "0.1.2",
     "@types/node": "20.19.39",
     "eslint": "9.39.4",
