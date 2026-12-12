@@ -1,7 +1,7 @@
 # MAP Lab repo manifest. Edit this file; .simplkode/config.yaml is derived from it.
 slug: helloworld
 name: HelloWorld
-product: helloworld
+product: fssstack
 type: github
 remote: mp-lb/helloworld
 emoji: "🦄"
