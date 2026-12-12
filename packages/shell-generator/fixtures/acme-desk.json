@@ -1,7 +1,6 @@
 {
   "name": "Acme Desk",
   "slug": "acme-desk",
-  "emoji": "🗂️",
   "description": "A help desk for Acme support teams.",
   "packagePrefix": "@acme",
   "shadcnPreset": "b1a1M7Tvs",

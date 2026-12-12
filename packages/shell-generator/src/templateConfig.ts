@@ -4,7 +4,6 @@ import { projectConfigSchema } from "./projectConfigSchema";
 export const templateConfig = projectConfigSchema.parse({
   name: "HelloWorld",
   slug: "helloworld",
-  emoji: "🦄",
   description:
     "The FSS Stack reference project that the setup shell is generated from.",
   packagePrefix: "@mp-lb",

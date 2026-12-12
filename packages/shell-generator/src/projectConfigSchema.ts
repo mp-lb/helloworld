@@ -10,7 +10,6 @@ const slugSchema = z.string().regex(/^[a-z]+(?:-[a-z]+)*$/);
 export const projectConfigSchema = z.object({
   name: z.string().min(1).default("My App"),
   slug: slugSchema.default("my-app"),
-  emoji: z.string().min(1).default("🚀"),
   description: z.string().min(1),
   packagePrefix: z
     .string()
