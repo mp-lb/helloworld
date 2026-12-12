@@ -1,21 +1,29 @@
-import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { generateShell } from "./generateShell";
+import { projectConfigSchema } from "./projectConfigSchema";
+import { templateConfig } from "./templateConfig";
 
 const templateRoot = resolve(import.meta.dirname, "../../..");
-const fixture = resolve(import.meta.dirname, "../fixtures/fssstack.yaml");
+
+const fixture = projectConfigSchema.parse(
+  JSON.parse(
+    await readFile(
+      resolve(import.meta.dirname, "../fixtures/acme-desk.json"),
+      "utf8",
+    ),
+  ),
+);
+
 const targets: string[] = [];
 
-const createTarget = async (config?: string) => {
+const createTarget = async () => {
   const target = await mkdtemp(join(tmpdir(), "fssstack-shell-"));
 
   targets.push(target);
-  await (config === undefined
-    ? cp(fixture, join(target, "fssstack.yaml"))
-    : writeFile(join(target, "fssstack.yaml"), config));
 
   return target;
 };
@@ -29,10 +37,32 @@ afterEach(async () => {
   );
 });
 
+describe("templateConfig", () => {
+  it("matches HelloWorld itself", async () => {
+    const root = await readJson(join(templateRoot, "package.json"));
+
+    expect(root.name).toBe(
+      `${templateConfig.packagePrefix}/${templateConfig.slug}`,
+    );
+
+    for (const backend of templateConfig.backendServices) {
+      expect(
+        await readJson(join(templateRoot, "apps", backend, "package.json")),
+      ).toMatchObject({ name: `@mp-lb/helloworld-${backend}` });
+    }
+
+    for (const library of templateConfig.libraryPackages) {
+      expect(
+        await readJson(join(templateRoot, "packages", library, "package.json")),
+      ).toMatchObject({ name: `@mp-lb/helloworld-${library}` });
+    }
+  });
+});
+
 describe("generateShell", () => {
   it("renames every HelloWorld identifier", async () => {
     const target = await createTarget();
-    const files = await generateShell(templateRoot, target);
+    const files = await generateShell(templateRoot, target, fixture);
 
     for (const file of files) {
       expect(file.content, file.path).not.toMatch(/hello-?world|🦄/i);
@@ -42,7 +72,7 @@ describe("generateShell", () => {
 
   it("creates the requested backends and libraries", async () => {
     const target = await createTarget();
-    const files = await generateShell(templateRoot, target);
+    const files = await generateShell(templateRoot, target, fixture);
     const paths = files.map((file) => file.path);
 
     expect(await readJson(join(target, "apps/api/package.json"))).toMatchObject(
@@ -78,7 +108,7 @@ describe("generateShell", () => {
   it("wires zap services and ports for each backend only", async () => {
     const target = await createTarget();
 
-    await generateShell(templateRoot, target);
+    await generateShell(templateRoot, target, fixture);
 
     const zap = parse(await readFile(join(target, "zap.yaml"), "utf8")) as {
       project: string;
@@ -104,21 +134,22 @@ describe("generateShell", () => {
   });
 
   it("leaves out backend packages and frontend config when unused", async () => {
-    const target = await createTarget(
-      [
-        "name: Tiny",
-        "slug: tiny",
-        "description: A library.",
-        "githubRepository: acme/tiny",
-        "backendServices: []",
-        "frontendClients: []",
-        "libraryPackages: [tiny]",
-      ].join("\n"),
-    );
+    const target = await createTarget();
 
-    const paths = (await generateShell(templateRoot, target)).map(
-      (file) => file.path,
-    );
+    const paths = (
+      await generateShell(
+        templateRoot,
+        target,
+        projectConfigSchema.parse({
+          name: "Tiny",
+          slug: "tiny",
+          description: "A library.",
+          backendServices: [],
+          frontendClients: [],
+          libraryPackages: ["tiny"],
+        }),
+      )
+    ).map((file) => file.path);
 
     const zap = parse(
       await readFile(join(target, "zap.yaml"), "utf8"),
@@ -143,7 +174,7 @@ describe("generateShell", () => {
   it("keeps the Frontend UI context for shadcn/ui frontends", async () => {
     const target = await createTarget();
 
-    await generateShell(templateRoot, target);
+    await generateShell(templateRoot, target, fixture);
 
     expect(await readFile(join(target, "context/index.md"), "utf8")).toContain(
       "Frontend UI",
@@ -151,19 +182,20 @@ describe("generateShell", () => {
   });
 
   it("leaves out the Frontend UI context without shadcn/ui", async () => {
-    const target = await createTarget(
-      [
-        "name: Tiny",
-        "slug: tiny",
-        "description: A landing page.",
-        "githubRepository: acme/tiny",
-        "shadcnPreset: null",
-        "backendServices: []",
-        "frontendClients: [{ slug: web, type: react-vite }]",
-      ].join("\n"),
-    );
+    const target = await createTarget();
 
-    await generateShell(templateRoot, target);
+    await generateShell(
+      templateRoot,
+      target,
+      projectConfigSchema.parse({
+        name: "Tiny",
+        slug: "tiny",
+        description: "A landing page.",
+        shadcnPreset: null,
+        backendServices: [],
+        frontendClients: [{ slug: "web", type: "react-vite" }],
+      }),
+    );
 
     expect(
       await readFile(join(target, "context/index.md"), "utf8"),
@@ -175,7 +207,7 @@ describe("generateShell", () => {
 
     await writeFile(join(target, "README.md"), "mine\n");
 
-    await expect(generateShell(templateRoot, target)).rejects.toThrow(
+    await expect(generateShell(templateRoot, target, fixture)).rejects.toThrow(
       /refusing to overwrite/,
     );
 

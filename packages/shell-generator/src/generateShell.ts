@@ -1,20 +1,18 @@
 import { collectShellFiles } from "./collectShellFiles";
-import { readProjectConfig } from "./readProjectConfig";
+import type { ProjectConfig } from "./projectConfigSchema";
+import { templateConfig } from "./templateConfig";
 import { writeShellFiles } from "./writeShellFiles";
 
 /**
- * Generates the FSS Stack shell for the project whose `fssstack.yaml` is in
- * `targetRoot`, from the HelloWorld project at `templateRoot`.
+ * Generates the FSS Stack shell for `target` into `targetRoot`, from the
+ * HelloWorld project at `templateRoot`.
  */
 export const generateShell = async (
   templateRoot: string,
   targetRoot: string,
+  target: ProjectConfig,
 ) => {
-  const files = await collectShellFiles(
-    templateRoot,
-    await readProjectConfig(templateRoot),
-    await readProjectConfig(targetRoot),
-  );
+  const files = await collectShellFiles(templateRoot, templateConfig, target);
 
   await writeShellFiles(targetRoot, files);
 

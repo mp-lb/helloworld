@@ -1,0 +1,11 @@
+# MAP Lab repo manifest. Edit this file; .simplkode/config.yaml is derived from it.
+slug: helloworld
+name: HelloWorld
+type: github
+remote: mp-lb/helloworld
+emoji: "🦄"
+description: FSS Stack reference project that the setup shell is generated from.
+tags:
+  - mp-lb
+  - fssstack
+setupCommand: zap task worktree-setup

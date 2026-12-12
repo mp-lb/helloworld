@@ -40,9 +40,8 @@ jobs:
       - name: Generate the shell the way setup does
         run: |
           mkdir -p "$SHELL_DIR"
-          cp packages/shell-generator/fixtures/fssstack.yaml "$SHELL_DIR/"
           pnpm install --frozen-lockfile --filter @mp-lb/helloworld-shell-generator
-          pnpm --filter @mp-lb/helloworld-shell-generator generate "$SHELL_DIR"
+          pnpm --filter @mp-lb/helloworld-shell-generator generate "$SHELL_DIR" "$(cat packages/shell-generator/fixtures/acme-desk.json)"
       - name: Check no HelloWorld identifiers remain
         run: "! grep -rniE 'hello-?world' \"$SHELL_DIR\""
       - working-directory: ${{ env.SHELL_DIR }}

@@ -3,8 +3,8 @@ import { z } from "zod";
 const slugSchema = z.string().regex(/^[a-z]+(?:-[a-z]+)*$/);
 
 /**
- * The parts of `fssstack.yaml` the shell depends on, with the defaults the
- * `fssstack-setup` skill documents (`fssstack-yaml.md` in `mp-lb/stackforge`).
+ * The setup inputs the shell depends on, with the defaults the
+ * `fssstack-setup` skill documents (`inputs.md` in `mp-lb/stackforge`).
  * Other fields are accepted and ignored.
  */
 export const projectConfigSchema = z.object({

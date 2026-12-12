@@ -1,7 +1,8 @@
+# Derived from mp-lb.yaml. Edit that file, then copy its fields here (all but name).
 slug: helloworld
 type: github
 remote: mp-lb/helloworld
-emoji: 🦄
+emoji: "🦄"
 description: FSS Stack reference project that the setup shell is generated from.
 tags:
   - mp-lb

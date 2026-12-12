@@ -6,22 +6,24 @@ copy of a project that is known to install, typecheck, lint, test and build.
 
 ## Usage
 
-From a folder that holds the new project's `fssstack.yaml`:
+From the new project's folder, passing the setup inputs as JSON (the
+`fssstack-setup` skill lists them; see [`fixtures/acme-desk.json`](fixtures/acme-desk.json)
+for an example). Nothing is written to the project to record them.
 
 ```bash
 helloworld=$(mktemp -d)
 git clone --depth 1 --quiet https://github.com/mp-lb/helloworld.git "$helloworld"
 pnpm --dir "$helloworld" install --frozen-lockfile --filter @mp-lb/helloworld-shell-generator
-pnpm --dir "$helloworld" --filter @mp-lb/helloworld-shell-generator generate "$PWD"
+pnpm --dir "$helloworld" --filter @mp-lb/helloworld-shell-generator generate "$PWD" '<inputs json>'
 rm -rf "$helloworld"
 ```
 
-Inside a HelloWorld checkout, `zap task shell -- <folder>` does the same. The
-generator refuses to overwrite existing files.
+Inside a HelloWorld checkout, `zap task shell -- <folder> '<inputs json>'` does
+the same. The generator refuses to overwrite existing files.
 
 ## What it copies
 
-The generator reads both `fssstack.yaml` files and copies only the shell:
+The generator maps HelloWorld's own inputs ([`templateConfig.ts`](src/templateConfig.ts)) to the project's and copies only the shell:
 
 | HelloWorld | Shell |
 | --- | --- |
@@ -37,7 +39,7 @@ The generator reads both `fssstack.yaml` files and copies only the shell:
 
 Setup creates everything else itself: frontends (with their scaffolders),
 `.env.local`, the lockfile, `module-map.json` and the compiled `AGENTS.md` and
-`CLAUDE.md`. HelloWorld-only files (`fssstack.yaml`, `.github/`, `.simplkode/`,
+`CLAUDE.md`. HelloWorld-only files (`mp-lb.yaml`, `.github/`, `.simplkode/`,
 this package and the `shell` Zap task) are never copied.
 
 In every copied file, HelloWorld's identifiers become the project's: package
@@ -51,5 +53,6 @@ the project slug and the display name. Text between
 Anything in HelloWorld can end up in every new project, so keep it a minimal,
 faithful FSS Stack project. Avoid the words "hello world" in shared code; the
 tests fail if any HelloWorld identifier survives generation. CI generates a
-shell from [`fixtures/fssstack.yaml`](fixtures/fssstack.yaml) and checks that it
+shell from [`fixtures/acme-desk.json`](fixtures/acme-desk.json), a project that
+exercises every shell unit with names unlike the template's, and checks that it
 installs, lints, typechecks, tests and builds.

@@ -15,7 +15,7 @@ native:
     env: "*"
 tasks:
   shell:
-    desc: Generate the FSS Stack shell into a folder that holds fssstack.yaml
+    desc: "Generate the FSS Stack shell: zap task shell -- <folder> '<inputs json>'"
     cmds:
       - pnpm --filter @mp-lb/helloworld-shell-generator generate {{REST}}
   scripts:
