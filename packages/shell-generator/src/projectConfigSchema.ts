@@ -4,7 +4,7 @@ const slugSchema = z.string().regex(/^[a-z]+(?:-[a-z]+)*$/);
 
 /**
  * The setup inputs the shell depends on, with the defaults the
- * `fssstack-setup` skill documents (`inputs.md` in `mp-lb/stackforge`).
+ * `fssstack-setup` skill documents (`skills/fssstack-setup/inputs.md` in `mp-lb/fssstack`).
  * Other fields are accepted and ignored.
  */
 export const projectConfigSchema = z.object({

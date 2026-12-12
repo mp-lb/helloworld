@@ -1,7 +1,7 @@
 # Shell generator
 
 Generates the FSS Stack setup shell from HelloWorld. The `fssstack-setup` skill
-(in the `mp-lb/stackforge` Forum store) runs it, so new projects start from a
+(in the `mp-lb/fssstack` Forum store) runs it, so new projects start from a
 copy of a project that is known to install, typecheck, lint, test and build.
 
 ## Usage
