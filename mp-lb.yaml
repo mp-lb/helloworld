@@ -7,5 +7,6 @@ emoji: "🦄"
 description: FSS Stack reference project that the setup shell is generated from.
 tags:
   - mp-lb
+  - experiment
   - fssstack
 setupCommand: zap task worktree-setup
