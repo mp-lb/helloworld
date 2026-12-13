@@ -39,7 +39,7 @@ The generator maps HelloWorld's own inputs ([`templateConfig.ts`](src/templateCo
 
 Setup creates everything else itself: frontends (with their scaffolders),
 `.env.local`, the lockfile, `module-map.json` and the compiled `AGENTS.md` and
-`CLAUDE.md`. HelloWorld-only files (`mp-lb.yaml`, `.github/`, `.simplkode/`,
+`CLAUDE.md`. HelloWorld-only files (`.github/`, `.simplkode/`,
 this package and the `shell` Zap task) are never copied.
 
 In every copied file, HelloWorld's identifiers become the project's: package
