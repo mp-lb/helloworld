@@ -1,0 +1,9 @@
+{
+  "name": "Desk",
+  "slug": "desk",
+  "githubRepository": "acme/desk",
+  "description": "Desk tools",
+  "backendServices": [],
+  "frontendClients": [],
+  "libraryPackages": ["desk", "desk-cli"]
+}
