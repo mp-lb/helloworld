@@ -17,6 +17,10 @@
       "dependencies": []
     },
     {
+      "name": "@mp-lb/helloworld-docs",
+      "dependencies": []
+    },
+    {
       "name": "@mp-lb/helloworld-frontend",
       "dependencies": [
         "@mp-lb/helloworld-trpc"
@@ -25,6 +29,12 @@
     {
       "name": "@mp-lb/helloworld-lib",
       "dependencies": []
+    },
+    {
+      "name": "@mp-lb/helloworld-next",
+      "dependencies": [
+        "@mp-lb/helloworld-trpc"
+      ]
     },
     {
       "name": "@mp-lb/helloworld-scripts",
@@ -37,15 +47,15 @@
       ]
     },
     {
-      "name": "@mp-lb/helloworld-shell-generator",
-      "dependencies": []
-    },
-    {
       "name": "@mp-lb/helloworld-trpc",
       "dependencies": [
         "@mp-lb/helloworld-core",
         "@mp-lb/helloworld-server"
       ]
+    },
+    {
+      "name": "@mp-lb/helloworld-unpack",
+      "dependencies": []
     }
   ],
   "cycles": []

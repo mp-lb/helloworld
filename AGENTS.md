@@ -36,9 +36,9 @@ In general, follow the boy scout principle. If you come across tech debt that's 
 
 ## Project
 
-HelloWorld is the FSS Stack reference project: a working pnpm workspace with a Vite frontend (`apps/frontend`), a tRPC backend (`apps/backend`), a publishable library (`packages/lib`) and a publishable CLI (`packages/cli`). Shared tooling config lives in `etc/`.
+HelloWorld is the working reference for new FSS Stack projects. The Vite and Next.js clients use the tRPC backend. The Fumadocs app publishes only `docs/public`. Shared tooling lives in `etc/`.
 
-The FSS Stack setup shell is generated from this project by `packages/shell-generator`. Keep HelloWorld a faithful, minimal FSS Stack project: everything here can end up in every new project.
+Keep each app and package ready to use. The [unpack script](packages/unpack/README.md) starts from a clean clone of HEAD. Update its tests and CI fixtures when changing the pieces.
 
 ## Standards
 
@@ -49,16 +49,16 @@ Coding standards for this stack are skills. Use the matching one before changing
 - `fssstack-backend`: data modelling, errors, logging, events, roles and environment variables.
 - `fssstack-libraries`: publishable libraries and CLIs.
 
+To add a piece of technology (Clerk, MongoDB, Electron and so on), or a new app, backend or library, use `fssstack-extend`, which lists the extension skills (`fssstack-<extension>`).
+
 Patterns we use often are skills too, named `dev-*-pattern` (for example `dev-first-class-jobs-pattern` or `dev-plugin-module-pattern`). When asked to use a pattern by name, use its skill.
-
-
 
 
 ## Development
 
 Use Zapper for processes and tasks: `zap status`, `zap up`, `zap logs <service> --no-follow`, and `zap task <task>`. Inspect the existing stack before starting another copy. Services and tasks that need environment variables must receive Zapper's resolved environment.
 
-Keep service names, dynamic ports and task commands in `zap.yaml`; do not hardcode development ports. Non-secret defaults live in `.env.local`; secrets belong in ignored `.env` or the configured secret source. Never put secret values in context.
+Keep service names, dynamic ports and task commands in `zap.yaml`; do not hardcode development ports. Non-secret defaults live in `.env.local`; local secrets live in gitignored env files that `zap.yaml` loads, filled from the configured secret source rather than by hand (the repo's docs say how). Never put secret values in context.
 
 The canonical tool versions are `.node-version` and `package.json#packageManager`; preserve them when changing local tooling or CI.
 
@@ -67,6 +67,7 @@ The canonical tool versions are `.node-version` and `package.json#packageManager
 Mise is the base layer: it selects Node and the package manager. Zapper runs tasks and services on top of those tools. Run `mise trust` and `mise install` for checkout setup. With mise’s shell integration or shims configured, run commands normally, such as `zap task <task>`. Otherwise use `mise exec -- <command>` to select the repo’s pinned tools.
 
 Read Node from `.node-version` and pnpm from `package.json#packageManager`; `mise.toml` reads these pins rather than duplicating them. npm repos use npm bundled with Node. Preserve the repo's versions and package manager.
+
 
 
 
@@ -123,8 +124,16 @@ Use the shared theme tokens and existing component variants for colors, typograp
 
 CLI reference: https://ui.shadcn.com/docs/cli.
 
-### Loading UI
+### Loading and not-found UI
 
 Use Shad's `FullScreenLoading` and dot-matrix loader for full-screen application/session readiness and root Suspense gates. Keep inline loaders inline and preserve the repo theme. Electron offline recovery must use packaged assets, independently of the hosted frontend.
 
+Render Shad's `PageNotFound` from the router's catch-all route instead of redirecting unknown URLs home.
 
+
+
+
+
+## Public documentation
+
+Only `docs/public/` ships on the docs site. Keep internal notes under `docs/internals/`. Run the docs app's build and check the prerendered pages under `build/client/docs/`. When publishing a library or CLI, generate its reference from types or the command tree, commit it and check freshness in CI.

@@ -3,7 +3,7 @@ slug: helloworld
 type: github
 remote: mp-lb/helloworld
 emoji: "🦄"
-description: FSS Stack reference project that the setup shell is generated from.
+description: Working FSS Stack project and unpack script for new workspaces.
 tags:
   - mp-lb
   - experiment

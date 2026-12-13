@@ -12,3 +12,6 @@ AGENTS.local.md
 
 # Generated CI credentials must not affect source identity or enter Git.
 gha-creds-*.json
+
+.next
+next-env.d.ts

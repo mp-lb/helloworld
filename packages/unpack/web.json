@@ -1,0 +1,11 @@
+{
+  "name": "Client",
+  "slug": "client",
+  "description": "Standalone web clients.",
+  "githubRepository": "acme/client",
+  "backendServices": [],
+  "frontendClients": [
+    { "slug": "client", "type": "react-vite" },
+    { "slug": "portal", "type": "react-nextjs" }
+  ]
+}

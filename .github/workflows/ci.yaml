@@ -26,31 +26,32 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
-  shell:
-    name: Generated shell
+  unpack:
+    name: Unpack ${{ matrix.fixture }}
     runs-on: blacksmith-4vcpu-ubuntu-2404
+    strategy:
+      matrix:
+        fixture: [acme-desk, web]
     steps:
-      - run: echo "SHELL_DIR=$RUNNER_TEMP/shell" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
       - uses: pnpm/action-setup@v5
       - uses: actions/setup-node@v5
         with:
           node-version-file: .node-version
           cache: pnpm
-      - name: Generate the shell the way setup does
+      - run: pnpm --filter ./packages/unpack install --frozen-lockfile
+      - run: pnpm --filter ./packages/unpack run unpack "$RUNNER_TEMP/project" "$PWD/packages/unpack/${{ matrix.fixture }}.json"
+      - name: Verify fresh workspace
         run: |
-          mkdir -p "$SHELL_DIR"
-          pnpm install --frozen-lockfile --filter @mp-lb/helloworld-shell-generator
-          pnpm --filter @mp-lb/helloworld-shell-generator generate "$SHELL_DIR" "$(cat packages/shell-generator/fixtures/acme-desk.json)"
-      - name: Check no HelloWorld identifiers remain
-        run: "! grep -rniE 'hello-?world' \"$SHELL_DIR\""
-      - working-directory: ${{ env.SHELL_DIR }}
-        run: pnpm install
-      - working-directory: ${{ env.SHELL_DIR }}
-        run: pnpm lint
-      - working-directory: ${{ env.SHELL_DIR }}
-        run: pnpm typecheck
-      - working-directory: ${{ env.SHELL_DIR }}
-        run: pnpm test
-      - working-directory: ${{ env.SHELL_DIR }}
-        run: pnpm build
+          cd "$RUNNER_TEMP/project"
+          test -z "$(git rev-list --all)"
+          git add .
+          if git grep -inE 'hello-?world|slugify' -- .; then exit 1; fi
+          pnpm install
+          pnpm modules:map
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm build
+      - if: matrix.fixture == 'acme-desk'
+        run: grep -q 'Acme Desk documentation' "$RUNNER_TEMP/project/apps/guide/build/client/docs/index.html"

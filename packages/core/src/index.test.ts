@@ -1,14 +1,6 @@
-import { describe, expect, it } from "vitest";
-import { createGreeting, greetingInputSchema } from ".";
+import { expect, it } from "vitest";
+import { healthSchema } from ".";
 
-describe("core", () => {
-  it("creates a greeting", () => {
-    expect(createGreeting({ name: "Ada" })).toEqual({
-      message: "Hello, Ada.",
-    });
-  });
-
-  it("rejects an empty name", () => {
-    expect(greetingInputSchema.safeParse({ name: "" }).success).toBe(false);
-  });
+it("requires a positive health response", () => {
+  expect(healthSchema.safeParse({ ok: false }).success).toBe(false);
 });

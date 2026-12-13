@@ -1,0 +1,24 @@
+{
+  "name": "Acme Desk",
+  "slug": "acme-desk",
+  "description": "A help desk for Acme support teams.",
+  "packagePrefix": "@acme",
+  "shadcnPreset": "b1a1M7Tvs",
+  "backendServices": ["api", "worker"],
+  "frontendClients": [
+    {
+      "slug": "web",
+      "type": "react-vite"
+    },
+    {
+      "slug": "site",
+      "type": "react-nextjs"
+    },
+    {
+      "slug": "guide",
+      "type": "react-fumadocs"
+    }
+  ],
+  "libraryPackages": ["sdk", "desk-cli"],
+  "githubRepository": "acme/acme-desk"
+}

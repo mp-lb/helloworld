@@ -7,6 +7,8 @@ homepage: http://localhost:${FRONTEND_PORT}
 ports:
   - BACKEND_PORT
   - FRONTEND_PORT
+  - NEXT_PORT
+  - DOCS_PORT
 native:
   backend:
     cmd: pnpm --filter @mp-lb/helloworld-backend dev
@@ -14,18 +16,17 @@ native:
   frontend:
     cmd: pnpm --filter @mp-lb/helloworld-frontend dev --host 0.0.0.0 --port ${FRONTEND_PORT}
     env: "*"
+  next:
+    cmd: pnpm --filter @mp-lb/helloworld-next dev --hostname 0.0.0.0 --port ${NEXT_PORT}
+    env: "*"
+  docs:
+    cmd: pnpm --filter @mp-lb/helloworld-docs dev
+    env: "*"
 tasks:
-  shell:
-    desc: "Generate the FSS Stack shell: zap task shell -- <folder> '<inputs json>'"
+  unpack:
+    desc: Unpack a new project from HEAD (absolute target and inputs file)
     cmds:
-      - pnpm --filter @mp-lb/helloworld-shell-generator generate {{REST}}
-  scripts:
-    desc: Introduce this project
-    cmds:
-      - pnpm --dir packages/scripts exec tsx index.ts
-  augment-docs-site:
-    cmds:
-      - pnpm exec tsx packages/scripts/augmentDocsSite.ts {{REST}}
+      - pnpm --filter ./packages/unpack run unpack {{REST}}
   scripts-test:
     cmds:
       - pnpm --dir packages/scripts test

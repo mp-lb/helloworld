@@ -22,9 +22,6 @@ const fixture = () => {
   return { app, logger };
 };
 
-const input = (name: string) =>
-  encodeURIComponent(JSON.stringify({ json: { name } }));
-
 describe("backend", () => {
   it("serves an unauthenticated health check without running a domain procedure", async () => {
     const { app, logger } = fixture();
@@ -37,45 +34,13 @@ describe("backend", () => {
   it("exposes the module through the Fastify tRPC transport with request-scoped logging", async () => {
     const { app, logger } = fixture();
 
-    const created = await app.inject({
-      method: "POST",
-      url: "/trpc/greet",
-      payload: { json: { name: "Ada" } },
-    });
-
-    expect(created.statusCode).toBe(200);
-
-    const read = await app.inject({
-      method: "GET",
-      url: `/trpc/greeting?input=${input("Ada")}`,
-    });
-
+    const read = await app.inject({ method: "GET", url: "/trpc/health" });
     expect(read.statusCode).toBe(200);
-    expect(read.json().result.data.json).toEqual({ message: "Hello, Ada." });
+    expect(read.json().result.data.json).toEqual({ ok: true });
     expect(logger.child).toHaveBeenCalledWith({
       requestId: expect.any(String),
       http: { route: "/trpc/:path" },
     });
-
-    expect(logger.info).toHaveBeenCalledWith("greeting.created", {
-      name: "Ada",
-    });
-  });
-
-  it("preserves the module's typed error through the HTTP boundary", async () => {
-    const { app, logger } = fixture();
-
-    const response = await app.inject({
-      method: "GET",
-      url: `/trpc/greeting?input=${input("Nobody")}`,
-    });
-
-    expect(response.statusCode).toBe(404);
-    expect(response.json().error.json.data.appCode).toBe("NOT_FOUND");
-    expect(logger.warn).toHaveBeenCalledWith(
-      "trpc.error",
-      expect.objectContaining({ code: "NOT_FOUND" }),
-    );
   });
 
   it("logs unexpected HTTP errors once and hides internals from the response", async () => {
@@ -112,7 +77,7 @@ describe("backend", () => {
     for (const origin of ["https://example.test", "https://untrusted.test"]) {
       const response = await app.inject({
         method: "OPTIONS",
-        url: "/trpc/greet",
+        url: "/trpc/health",
         headers: { origin, "access-control-request-method": "POST" },
       });
 
