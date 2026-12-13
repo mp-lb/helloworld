@@ -1,6 +1,7 @@
 project: helloworld
 env-files:
   - .env.local
+  - .env.secrets
   - .env
 homepage: http://localhost:${FRONTEND_PORT}
 ports:
@@ -70,4 +71,4 @@ tasks:
   worktree-setup:
     cmds:
       - pnpm install
-      - cp "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/.env" . 2>/dev/null || true
+      - for file in .env .env.secrets; do cp "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/$file" . 2>/dev/null || true; done

@@ -23,7 +23,7 @@ Install workspace dependencies from the repository root:
 pnpm install
 ```
 
-If the project uses private packages or external services, make sure the required secrets are available in `.env`. Non-secret local defaults live in `.env.local`.
+If the project needs local secrets (private packages or external services), run `zap task get-local-secrets`, which writes them from Forum to the ignored `.env.secrets`. Non-secret local defaults live in `.env.local`.
 
 ## Run Locally
 
@@ -76,7 +76,7 @@ zap task check
 ## Development Notes
 
 - Keep non-secret local configuration in `.env.local`.
-- Keep secrets in `.env`; do not commit them.
+- Local secrets come from Forum: once the repo has a local secrets map, `zap task get-local-secrets` writes them to the ignored `.env.secrets` (see the `env-vars` skill). Never copy them into `.env` or commit them.
 - Use workspace package names with `pnpm --filter` for focused commands.
 - Check service logs and port assignments through Zapper while debugging local runs.
 - Update the docs in `docs/` when changing project conventions or release behavior.
