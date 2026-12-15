@@ -1,11 +1,21 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  statSync,
+  mkdirSync,
+  readFileSync,
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { parse } from "yaml";
 import { read, remove } from "./files";
+import { renameProject } from "./renameProject";
+import { projectConfigSchema } from "./projectConfigSchema";
 import { unpack } from "./unpack";
 
 const input = {
@@ -113,4 +123,95 @@ test("rejects invalid names and refuses to overwrite files or history", (t) => {
   );
 
   assert.throws(() => unpack(dir, input), /commits/);
+});
+
+test("renames template paths, references and labels without modifying binary data", (t) => {
+  const root = temp(t);
+  mkdirSync(join(root, "hello-world"));
+  writeFileSync(
+    join(root, "hello-world/helloworld.txt"),
+    "HelloWorld Hello World helloworld hello-world HELLO_WORLD @mp-lb/helloworld-core mp-lb/helloworld",
+  );
+
+  const bytes = Buffer.from([255, ...Buffer.from("helloworld")]);
+  writeFileSync(join(root, "helloworld.bin"), bytes);
+  renameProject(
+    root,
+    projectConfigSchema.parse({ ...input, name: "Acme Desk" }),
+  );
+
+  assert.equal(
+    read(join(root, "desk/desk.txt")),
+    "Acme Desk Acme Desk desk desk DESK @acme/desk-core acme/desk",
+  );
+
+  assert.deepEqual(readFileSync(join(root, "desk.bin")), bytes);
+  writeFileSync(join(root, "helloworld.bin"), "collision");
+  assert.throws(
+    () => renameProject(root, projectConfigSchema.parse(input)),
+    /collision/,
+  );
+
+  assert.deepEqual(readFileSync(join(root, "desk.bin")), bytes);
+});
+
+test("preserves user-supplied names and descriptions containing template words", (t) => {
+  const root = temp(t);
+
+  const project = {
+    ...input,
+    name: "HelloWorld Studio",
+    slug: "helloworld-studio",
+    description: "A HelloWorld project for helloworld users.",
+    githubRepository: "acme/helloworld-studio",
+    libraryPackages: ["cli"],
+  };
+
+  unpack(root, project);
+  const pkg = JSON.parse(read(join(root, "package.json")));
+  assert.equal(pkg.description, project.description);
+  assert.equal(pkg.name, "@acme/helloworld-studio");
+  assert.equal(pkg.repository, "github:" + project.githubRepository);
+  assert.equal(
+    read(join(root, "README.md")),
+    "# " + project.name + "\n\n" + project.description + "\n",
+  );
+
+  assert.equal(
+    JSON.parse(read(join(root, "packages/cli/package.json"))).name,
+    "@acme/helloworld-studio-cli",
+  );
+});
+
+test("the same revision and inputs produce identical clean workspaces", (t) => {
+  const config = JSON.parse(
+    read(join(import.meta.dirname, "../acme-desk.json")),
+  );
+
+  const generate = () => {
+    const dir = temp(t);
+    unpack(dir, config);
+
+    const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
+      .filter((path) => path.split("/")[0] !== ".git")
+      .sort();
+
+    for (const path of files) {
+      assert.doesNotMatch(
+        path,
+        /hello[-_ ]?world|^(packages\/unpack|templates|\.github|\.simplkode|docs\/internals)(\/|$)/i,
+      );
+    }
+
+    assert.ok(!parse(read(join(dir, "zap.yaml"))).tasks.unpack);
+    return files.flatMap((path) => {
+      const file = join(dir, path);
+      if (!statSync(file).isFile()) return [];
+      const bytes = readFileSync(file);
+      assert.doesNotMatch(bytes.toString(), /hello[-_ ]?world|slugify/i, path);
+      return [[path, bytes]];
+    });
+  };
+
+  assert.deepEqual(generate(), generate());
 });

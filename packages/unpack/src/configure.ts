@@ -27,7 +27,7 @@ export const configure = (root: string, p: ProjectConfig) => {
     zap.native[a.slug] = {
       ...service,
       cmd: service.cmd
-        .replace("@mp-lb/helloworld-" + a.template, a.name)
+        .replace(base + "-" + a.template, a.name)
         .replaceAll(a.templatePort, a.port),
     };
   }

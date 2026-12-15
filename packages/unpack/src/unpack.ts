@@ -9,7 +9,8 @@ import {
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { configure } from "./configure";
-import { remove, replace } from "./files";
+import { remove } from "./files";
+import { renameProject } from "./renameProject";
 import { pieces } from "./pieces";
 import { preparePiece } from "./preparePiece";
 import { projectConfigSchema } from "./projectConfigSchema";
@@ -21,7 +22,7 @@ const git = (cwd: string, ...args: string[]) =>
 
 export const unpack = (target: string, input: unknown) => {
   const p = projectConfigSchema.parse(input);
-  const { base, apps, libraries } = pieces(p);
+  const { apps, libraries } = pieces(p);
   const existing = existsSync(join(target, ".git"));
   if (existsSync(target) && readdirSync(target).some((name) => name !== ".git"))
     throw new Error("Target must be empty");
@@ -52,14 +53,15 @@ export const unpack = (target: string, input: unknown) => {
       ].map((path) => join(root, path)),
     );
 
+    renameProject(root, p);
     renameSync(root + "/apps", root + "/templates");
     for (const lib of ["lib", "cli"])
       renameSync(root + "/packages/" + lib, root + "/templates/" + lib);
     const backend = p.backendServices.length > 0;
     if (!backend)
       remove(...["core", "server", "trpc"].map((s) => root + "/packages/" + s));
-    for (const app of apps) preparePiece(root, "apps", app, backend);
-    for (const lib of libraries) preparePiece(root, "packages", lib, backend);
+    for (const app of apps) preparePiece(root, "apps", app, p);
+    for (const lib of libraries) preparePiece(root, "packages", lib, p);
     remove(root + "/templates");
     const summary = "# " + p.name + "\n\n" + p.description + "\n";
     for (const path of [
@@ -70,19 +72,6 @@ export const unpack = (target: string, input: unknown) => {
     ])
       writeFileSync(join(root, path), summary);
     configure(root, p);
-
-    const names: Record<string, string> = {
-      "@mp-lb/helloworld": base,
-      "mp-lb/helloworld": p.githubRepository,
-      HelloWorld: p.name,
-      helloworld: p.slug,
-    };
-
-    replace(
-      root,
-      /@mp-lb\/helloworld|mp-lb\/helloworld|HelloWorld|helloworld/g,
-      (s) => names[s],
-    );
 
     mkdirSync(target, { recursive: true });
     if (!existing) git(target, "init", "-q", "-b", "main");

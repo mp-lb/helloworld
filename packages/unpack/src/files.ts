@@ -1,4 +1,5 @@
 import { readFileSync, writeFileSync, rmSync, readdirSync } from "node:fs";
+import { isUtf8 } from "node:buffer";
 import { join } from "node:path";
 
 export const remove = (...paths: string[]) => {
@@ -20,8 +21,9 @@ export const replace = (
   })) {
     if (!file.isFile()) continue;
     const path = join(file.parentPath, file.name);
-    const text = read(path);
-    if (text.includes("\0")) continue;
+    const bytes = readFileSync(path);
+    if (bytes.includes(0) || !isUtf8(bytes)) continue;
+    const text = bytes.toString("utf8");
     const updated = text.replace(pattern, substitute);
     if (text !== updated) writeFileSync(path, updated);
   }
