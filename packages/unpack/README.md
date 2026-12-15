@@ -22,7 +22,7 @@ In an installed checkout use `zap task unpack -- /absolute/target /absolute/inpu
 - Omitted lists give one backend, one Vite client and no libraries. Use empty lists to omit pieces. Give every app and library a unique slug. Packages use `@scope/project-piece`, shortened to `@scope/project` for a matching slug.
 - List several distinct backend slugs to share core, server and tRPC. React clients use the first API. Each client selects `react-vite`, `react-nextjs` or `react-fumadocs`. Docs sites share `docs/public/`.
 - Library slugs named `cli` or ending in `-cli` include an executable. Replace the empty entry points before publishing.
-- React apps include shadcn/ui. Apply custom themes or remove shadcn manually. The setup skill handles these choices and technology extensions after unpacking. Run `zap task context-build` with mdcompile and Forum installed to compile agent instructions.
+- React apps include shadcn/ui. Apply custom themes or remove shadcn manually. The setup skill handles these choices and technology extensions after unpacking. Edit `AGENTS.md` and run `cp AGENTS.md CLAUDE.md`.
 
 ## Maintaining the flat-pack
 

@@ -79,10 +79,9 @@ test("preserves an empty checkout and removes services in library-only projects"
 
   assert.equal(git(dir, "config", "--local", "remote.origin.url"), "local");
   assert.deepEqual(readdirSync(dir + "/packages").sort(), ["lib", "scripts"]);
-  assert.doesNotMatch(
-    read(dir + "/context/index.md"),
-    /Frontend UI|docs-website/,
-  );
+  assert.equal(read(dir + "/AGENTS.md"), read(dir + "/CLAUDE.md"));
+  assert.ok(read(dir + "/AGENTS.md").includes(input.description));
+  assert.ok(!existsSync(dir + "/context"));
 
   assert.equal(parse(read(dir + "/zap.yaml")).native, undefined);
   assert.doesNotMatch(read(dir + "/packages/lib/src/index.ts"), /slugify/);

@@ -70,12 +70,5 @@ export const configure = (root: string, p: ProjectConfig) => {
   writeFileSync(root + "/.env.local", env.length ? env.join("\n") + "\n" : "");
   writeFileSync(root + "/zap.yaml", stringify(zap, { lineWidth: 0 }));
   json(root + "/package.json", pkg);
-  const index = root + "/context/index.md";
-  if (!web.length)
-    writeFileSync(index, read(index).replace(/^\[Frontend UI\].*\n/m, ""));
-
-  if (!apps.some((a) => a.template === "docs")) {
-    remove(root + "/docs/public", root + "/context/docs-website.md");
-    writeFileSync(index, read(index).replace("@docs-website.md\n", ""));
-  }
+  if (!apps.some((a) => a.template === "docs")) remove(root + "/docs/public");
 };
