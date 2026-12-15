@@ -62,7 +62,12 @@ export const unpack = (target: string, input: unknown) => {
     for (const lib of libraries) preparePiece(root, "packages", lib, backend);
     remove(root + "/templates");
     const summary = "# " + p.name + "\n\n" + p.description + "\n";
-    for (const path of ["README.md", "docs/README.md", "AGENTS.md", "CLAUDE.md"])
+    for (const path of [
+      "README.md",
+      "docs/README.md",
+      "AGENTS.md",
+      "CLAUDE.md",
+    ])
       writeFileSync(join(root, path), summary);
     configure(root, p);
 
