@@ -89,7 +89,7 @@ test("preserves an empty checkout and removes services in library-only projects"
 
   assert.equal(git(dir, "config", "--local", "remote.origin.url"), "local");
   assert.deepEqual(readdirSync(dir + "/packages").sort(), ["lib", "scripts"]);
-  assert.equal(read(dir + "/AGENTS.md"), read(dir + "/CLAUDE.md"));
+  assert.equal(read(dir + "/CLAUDE.md"), "@AGENTS.md\n");
   assert.ok(read(dir + "/AGENTS.md").includes(input.description));
   assert.ok(!existsSync(dir + "/context"));
 

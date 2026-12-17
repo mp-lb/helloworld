@@ -64,13 +64,9 @@ export const unpack = (target: string, input: unknown) => {
     for (const lib of libraries) preparePiece(root, "packages", lib, p);
     remove(root + "/templates");
     const summary = "# " + p.name + "\n\n" + p.description + "\n";
-    for (const path of [
-      "README.md",
-      "docs/README.md",
-      "AGENTS.md",
-      "CLAUDE.md",
-    ])
+    for (const path of ["README.md", "docs/README.md", "AGENTS.md"])
       writeFileSync(join(root, path), summary);
+    writeFileSync(join(root, "CLAUDE.md"), "@AGENTS.md\n");
     configure(root, p);
 
     mkdirSync(target, { recursive: true });
